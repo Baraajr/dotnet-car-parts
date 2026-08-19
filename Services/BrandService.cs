@@ -61,8 +61,6 @@ public class BrandService
 
         if (dto.Image != null)
         {
-            DeleteImage(brand.Image);
-
             brand.Image = await SaveImageAsync(dto.Image);
         }
 
@@ -79,8 +77,6 @@ public class BrandService
 
         if (brand == null)
             return false;
-
-        DeleteImage(brand.Image);
 
         _context.Brands.Remove(brand);
 
@@ -104,26 +100,5 @@ public class BrandService
         await image.CopyToAsync(stream);
 
         return $"/images/brands/{fileName}";
-    }
-
-    private void DeleteImage(string? imageUrl)
-    {
-        if (string.IsNullOrEmpty(imageUrl))
-            return;
-
-        var fileName = Path.GetFileName(imageUrl);
-
-        var filePath = Path.Combine(
-            _environment.ContentRootPath,
-            "wwwroot",
-            "images",
-            "brands",
-            fileName
-        );
-
-        if (File.Exists(filePath))
-        {
-            File.Delete(filePath);
-        }
     }
 }
