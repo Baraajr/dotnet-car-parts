@@ -67,7 +67,12 @@ builder
                     return;
                 }
 
-                // Make the current user available to the application.
+                // Add current DB role to the authenticated user
+                var identity = context.Principal!.Identity as ClaimsIdentity;
+
+                // update user role from db incase user Role was chnaged
+                identity?.AddClaim(new Claim(ClaimTypes.Role, user.Role.ToString()));
+
                 context.HttpContext.Items["User"] = user;
             },
 
