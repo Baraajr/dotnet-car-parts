@@ -1,5 +1,6 @@
 using CarParts.Api.DTOs.Brand;
 using CarParts.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CarParts.Api.Controllers;
@@ -34,6 +35,7 @@ public class BrandsController : ControllerBase
         return Ok(new { status = "success", data = brand });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Create([FromForm] CreateBrandDto dto)
     {
@@ -46,6 +48,7 @@ public class BrandsController : ControllerBase
         );
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPatch("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromForm] UpdateBrandDto dto)
     {
@@ -57,6 +60,7 @@ public class BrandsController : ControllerBase
         return Ok(new { status = "success", data = brand });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

@@ -1,5 +1,6 @@
 using CarParts.Api.DTOs.Category;
 using CarParts.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CarParts.Api.Controllers;
@@ -34,6 +35,7 @@ public class CategoriesController : ControllerBase
         return Ok(new { status = "success", data = category });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Create([FromForm] CreateCategoryDto dto)
     {
@@ -46,6 +48,7 @@ public class CategoriesController : ControllerBase
         );
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPatch("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromForm] UpdateCategoryDto dto)
     {
@@ -58,6 +61,7 @@ public class CategoriesController : ControllerBase
         return Ok(new { status = "success", data = category });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
