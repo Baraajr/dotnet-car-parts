@@ -22,10 +22,10 @@ public class CreateProductDto
     [Range(0, double.MaxValue)]
     public decimal? PriceAfterDiscount { get; set; }
 
-    public List<string> Images { get; set; } = new();
+    public List<IFormFile> Images { get; set; } = new();
 
     [Required]
-    public string ImageCover { get; set; } = string.Empty;
+    public IFormFile ImageCover { get; set; } = null!;
 
     [Range(1, int.MaxValue)]
     public int CategoryId { get; set; }
