@@ -51,4 +51,4 @@ publish/
 *.publishsettings
 
 # ASP.NET generated files
-wwwroot/lib/
+wwwroot
