@@ -1,5 +1,5 @@
-using System.Security.Claims;
 using CarParts.Api.DTOs.User;
+using CarParts.Api.Models;
 using CarParts.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -94,42 +94,11 @@ public class AuthController : ControllerBase
     // GET /api/v1/auth/me
     [Authorize]
     [HttpGet("me")]
-    public async Task<IActionResult> GetMe()
+    public IActionResult GetMe()
     {
-        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var user = HttpContext.Items["User"] as User;
 
-        if (!int.TryParse(userIdValue, out var userId))
-        {
-            return Unauthorized(new { status = "fail", message = "Invalid user identity." });
-        }
-
-        var user = await _authService.GetUserByIdAsync(userId);
-
-        if (user == null)
-        {
-            return Unauthorized(
-                new
-                {
-                    status = "fail",
-                    message = "User associated with this token no longer exists.",
-                }
-            );
-        }
-
-        return Ok(
-            new
-            {
-                status = "success",
-                data = new
-                {
-                    user.Id,
-                    user.Name,
-                    user.Email,
-                    user.ProfileImg,
-                    user.Role,
-                },
-            }
-        );
+        return Ok(user);
     }
 
     [HttpPost("forgot-password")]
