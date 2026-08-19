@@ -37,6 +37,7 @@ public class AuthService
         var user = new User
         {
             Name = dto.Name,
+            Slug = dto.Name.Replace(' ', '-'),
             Email = dto.Email.ToLower(),
             Password = BCrypt.Net.BCrypt.HashPassword(dto.Password),
             Role = UserRole.User,
