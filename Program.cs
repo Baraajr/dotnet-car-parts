@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using CarParts.Api.Data;
 using CarParts.Api.Services;
@@ -36,9 +37,38 @@ builder
                     context.Token = context.Request.Cookies["JWT"];
                 }
 
-                Console.WriteLine($"JWT received: {!string.IsNullOrEmpty(context.Token)}");
-
                 return Task.CompletedTask;
+            },
+
+            OnTokenValidated = async context =>
+            {
+                var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                if (string.IsNullOrEmpty(userId))
+                {
+                    context.Fail("User ID is missing from token.");
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+
+                // check is user exists
+                var user = await db.Users.FindAsync(int.Parse(userId));
+
+                if (user == null)
+                {
+                    context.Fail("User no longer exists.");
+                    return;
+                }
+
+                if (!user.Active)
+                {
+                    context.Fail("User is inactive.");
+                    return;
+                }
+
+                // Make the current user available to the application.
+                context.HttpContext.Items["User"] = user;
             },
 
             OnAuthenticationFailed = context =>
@@ -49,13 +79,23 @@ builder
             },
         };
     });
+
 builder.Services.AddAuthorization();
 
 builder.WebHost.UseWebRoot("wwwroot");
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
-);
+if (builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseInMemoryDatabase("CarPartsTestDb")
+    );
+}
+else
+{
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+    );
+}
 
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<ProductService>();
@@ -67,11 +107,14 @@ builder.Services.AddControllers();
 var app = builder.Build();
 
 // Development only
-using (var scope = app.Services.CreateScope())
+if (!app.Environment.IsEnvironment("Testing"))
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-    db.Database.EnsureCreated();
+        db.Database.EnsureCreated();
+    }
 }
 
 app.UseStaticFiles();
